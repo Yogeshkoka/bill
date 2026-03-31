@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <title>ధన శ్రీ వెజిటబుల్స్ బిల్</title>
+  <style>
+    body {
+      font-family: "Courier New", monospace;
+      padding: 20px;
+    }
+    .hidden { display: none; }
+    .bill, .form-section {
+      width: 350px;
+      margin: auto;
+      padding: 15px;
+      border: 1px dashed black;
+    }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .line {
+      border-top: 1px dashed black;
+      margin: 5px 0;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: 4px; }
+    .bold { font-weight: bold; }
+    input, select {
+      margin: 5px 0;
+      width: 100%;
+      padding: 5px;
+      font-family: "Courier New", monospace;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px;
+      width: 100%;
+      font-weight: bold;
+    }
+    .header-flex {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Input Section -->
+<div class="form-section" id="inputSlide">
+  <!-- Header -->
+  <div class="header-flex">
+    <div>
+      <span class="bold" style="color: green; font-size: 16px;">ధన శ్రీ వెజిటబుల్స్</span>
+    </div>
+    <div style="text-align: right;">
+      <span class="bold">Prof. K.V. మురళీధర్</span><br>
+      📞 8688467999<br>
+      📞 9581474888
+    </div>
+  </div>
+
+  <label>Customer Name</label>
+  <input type="text" id="customer" value="Sri K MURALI">
+
+  <label>Product Name</label>
+  <select id="product">
+    <option value="మిర్చి">మిర్చి</option>
+    <option value="క్యారెట్">క్యారెట్</option>
+    <option value="ఉల్లిపాయ">ఉల్లిపాయ</option>
+    <option value="బీట్ రూట్">బీట్ రూట్</option>
+    <option value="క్యాబేజీ">క్యాబేజీ</option>
+    <option value="టమోటా">టమోటా</option>
+    <option value="కీర">కీర</option>
+  </select>
+
+  <label>Quantity</label>
+  <input type="number" id="qty" value="1">
+
+  <label>Rate</label>
+  <input type="number" id="rate" value="100">
+
+  <button onclick="addItem()">➕ Add Item</button>
+
+  <label>Previous Balance</label>
+  <input type="number" id="balance" value="0">
+
+  <button onclick="generateBill()">🧾 Generate Bill</button>
+</div>
+
+<!-- Bill Section -->
+<div class="bill hidden" id="billSlide">
+  <!-- Header -->
+  <div class="header-flex">
+    <div>
+      <span class="bold" style="color: green; font-size: 16px;">ధన శ్రీ వెజిటబుల్స్</span>
+    </div>
+    <div style="text-align: right;">
+      <span class="bold">Prof. K.V. మురళీధర్</span><br>
+      📞 8688467999<br>
+      📞 9581474888
+    </div>
+  </div>
+
+  <div class="center">
+    <span id="custName" style="color: red;"></span><br><br>
+    <div class="right" id="billDate"></div>
+  </div>
+
+  <div class="line"></div>
+
+  <table id="billItems"></table>
+
+  <div class="line"></div>
+
+  <table>
+    <tr>
+      <td>Total</td>
+      <td colspan="3" class="right" id="billSubTotal"></td>
+    </tr>
+    <tr>
+      <td>బాకీ</td>
+      <td colspan="3" class="right" id="billBalance"></td>
+    </tr>
+  </table>
+
+  <div class="line"></div>
+
+  <table>
+    <tr>
+      <td class="bold">Total</td>
+      <td colspan="3" class="right bold" id="billFinal"></td>
+    </tr>
+  </table>
+</div>
+
+<script>
+  const items = [];
+
+  function addItem() {
+    const product = document.getElementById("product").value;
+    const qty = parseFloat(document.getElementById("qty").value);
+    const rate = parseFloat(document.getElementById("rate").value);
+
+    if (!product || qty <= 0 || rate <= 0) {
+      alert("Fill valid product, quantity & rate");
+      return;
+    }
+
+    items.push({ product, qty, rate });
+    alert(`Item "${product}" added.`);
+    document.getElementById("qty").value = 1;
+    document.getElementById("rate").value = 100;
+  }
+
+  function generateBill() {
+    if (items.length === 0) {
+      alert("Please add at least one item.");
+      return;
+    }
+
+    const customer = document.getElementById("customer").value;
+    const balance = parseFloat(document.getElementById("balance").value);
+    const today = new Date();
+    const formattedDate = `${today.toLocaleString('en-US', { weekday: 'short' })} ${today.getFullYear()}-${("0" + (today.getMonth() + 1)).slice(-2)}-${("0" + today.getDate()).slice(-2)}`;
+
+    let subtotal = 0;
+    let billHTML = `
+      <tr><th>Item</th><th>Qty</th><th>Rate</th><th class="right">Amt</th></tr>
+    `;
+
+    items.forEach(item => {
+      const amount = item.qty * item.rate;
+      subtotal += amount;
+      billHTML += `
+        <tr>
+          <td>${item.product}</td>
+          <td>${item.qty}</td>
+          <td>${item.rate}</td>
+          <td class="right">${amount.toFixed(2)}</td>
+        </tr>
+      `;
+    });
+
+    const finalTotal = subtotal + balance;
+
+    document.getElementById("custName").innerText = customer;
+    document.getElementById("billDate").innerText = formattedDate;
+    document.getElementById("billItems").innerHTML = billHTML;
+    document.getElementById("billSubTotal").innerText = subtotal.toFixed(2);
+    document.getElementById("billBalance").innerText = balance.toFixed(2);
+    document.getElementById("billFinal").innerText = finalTotal.toFixed(2);
+
+    document.getElementById("inputSlide").classList.add("hidden");
+    document.getElementById("billSlide").classList.remove("hidden");
+  }
+</script>
+
+</body>
+</html>
